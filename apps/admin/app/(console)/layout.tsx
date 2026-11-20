@@ -1,5 +1,5 @@
 import { LogOut } from "lucide-react";
-import { prisma } from "@sellly/database";
+import { isActiveSuperAdmin, prisma } from "@sellly/database";
 import { requireAdmin } from "@/lib/require-admin";
 import { signOutAction } from "@/lib/actions";
 import { AdminShell } from "@/components/admin-shell";
@@ -25,6 +25,7 @@ export default async function ConsoleLayout({
     <AdminShell
       email={staff.email}
       activeGrants={activeGrants}
+      showStaff={isActiveSuperAdmin(staff)}
       footerAction={
         <form action={signOutAction}>
           <button

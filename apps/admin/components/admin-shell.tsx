@@ -18,8 +18,11 @@ import {
   ShieldCheck,
   Store,
   TrendingUp,
+  Users,
   X,
 } from "lucide-react";
+
+const STAFF_NAV = { href: "/staff", label: "Staff", Icon: Users };
 
 const NAV = [
   { href: "/", label: "Overview", Icon: LayoutDashboard },
@@ -52,6 +55,7 @@ export function AdminShell({
   footerAction,
   demo = false,
   selectedPath,
+  showStaff = false,
 }: {
   children: ReactNode;
   email: string;
@@ -59,8 +63,11 @@ export function AdminShell({
   footerAction: ReactNode;
   demo?: boolean;
   selectedPath?: string;
+  /** Super admins only. Presentation: the Staff page and its actions check the role on the server. */
+  showStaff?: boolean;
 }) {
   const pathname = usePathname();
+  const navItems = showStaff ? [...NAV, STAFF_NAV] : NAV;
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const sidebar = useRef<HTMLElement>(null);
@@ -177,7 +184,7 @@ export function AdminShell({
           </button>
         </div>
         <nav className="admin-navigation" aria-label="Platform">
-          {NAV.map(({ href, label, Icon }, index) => {
+          {navItems.map(({ href, label, Icon }, index) => {
             const selected = isSelected(current, href);
             return (
               <Link

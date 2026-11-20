@@ -3,7 +3,7 @@ import { PrismaClient } from "@prisma/client";
 /**
  * Demo data for local development: one merchant, one store, a few products,
  * customers and orders. It never creates Sellly staff — use
- * `pnpm staff:create` for that — and refuses to run in production.
+ * the admin app's Staff page (first super admin: SUPER_ADMIN_EMAIL) for that — and refuses to run in production.
  */
 if (process.env.NODE_ENV === "production" && process.env.ALLOW_SEED !== "true") {
   console.error("Refusing to seed: NODE_ENV is production. Demo accounts with known passwords must never exist in production.");
@@ -128,7 +128,7 @@ async function main() {
   await seedOrders(store.id);
 
   console.log(`\nDemo merchant login: ${DEMO_EMAIL} / ${DEMO_PASSWORD}${authId ? "" : " (Supabase not configured — create this user in Supabase to sign in)"}`);
-  console.log("Staff accounts aren't seeded. Create one with: pnpm staff:create --email you@company.com");
+  console.log("Staff accounts aren't seeded. Set SUPER_ADMIN_EMAIL and sign in to the admin app with Google.");
   console.log(`Store: ${store.slug}`);
 }
 

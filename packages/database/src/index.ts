@@ -35,3 +35,15 @@ export {
   storesWithActiveGrant,
 } from "./access";
 export type { AccessLevel, AccessState, DisplayStatus } from "./access";
+export {
+  StaffError,
+  addStaff,
+  isActiveStaff,
+  isActiveSuperAdmin,
+  listStaff,
+  normalizeStaffEmail,
+  removeStaff,
+  setStaffLevel,
+  staffLevelOf,
+} from "./staff";
+export type { StaffLevel } from "./staff";

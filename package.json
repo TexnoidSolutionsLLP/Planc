@@ -16,7 +16,6 @@
     "db:seed": "pnpm --filter @sellly/database seed",
     "db:studio": "pnpm --filter @sellly/database studio",
     "db:deploy": "pnpm --filter @sellly/database run deploy",
-    "staff:create": "pnpm --filter @sellly/auth run staff:create",
     "storage:setup": "pnpm --filter @sellly/storage run storage:setup"
   },
   "engines": {

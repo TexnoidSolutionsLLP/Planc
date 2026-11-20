@@ -42,13 +42,16 @@ cp .env packages/database/.env             # Prisma's CLI reads this copy
 pnpm db:migrate                            # creates tables and access-control rules
 pnpm db:seed                               # demo store, products, customers, orders
 pnpm storage:setup                         # creates the image bucket in Supabase Storage
-pnpm staff:create --email you@company.com  # your Sellly staff login for apps/admin
 pnpm test                                  # unit tests (+ access-control integration tests if TEST_DATABASE_URL is set)
 
 pnpm dev:web                # http://localhost:3000
 pnpm dev:storefront         # http://localhost:3001
 pnpm dev:admin              # http://localhost:3002
 ```
+
+To sign in to `apps/admin`, set `SUPER_ADMIN_EMAIL` in `.env` to your Google address and enable the Google provider in
+Supabase (see `docs/DEPLOYMENT.md`, step 1). Your first Google sign-in makes you the first super admin; add the rest of
+the team on the admin app's **Staff** page.
 
 For admin frontend work without Supabase or a database, open
 `http://localhost:3002/demo`. This development-only preview uses fictional,
@@ -57,7 +60,7 @@ Production builds return 404 for `/demo`; real admin routes still require a staf
 
 Seeded merchant login: `demo@sellly.app` / `password123` (store: `aria-jewelry`). The seed creates this login in
 Supabase when `SUPABASE_SECRET_KEY` is set, and refuses to run in production. There is no seeded staff
-account; `staff:create` prints a one-time password.
+account; staff sign in to the admin app with Google (see above).
 
 Visit the seeded store at `http://aria-jewelry.localhost:3001` (or `http://localhost:3001/aria-jewelry` if your
 system doesn't resolve `*.localhost` subdomains).
@@ -74,7 +77,7 @@ Deploying: see [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 - Every order/product/settings/theme mutation writes an `AuditLog` row (`writeAuditLog`), giving platform
   support a trail of what changed and by whom.
 - **Sellly staff never have standing access to a store's private data.** Staff (`platformRole = PLATFORM_ADMIN`,
-  created only by `pnpm staff:create`) request access to one store, one area, view and/or change, for a limited
+  added only by a super admin on the admin Staff page; sign-in is Google-only) request access to one store, one area, view and/or change, for a limited
   time. Only that store's merchant owner can approve it (in the dashboard under *Sellly access*), approvals
   expire, and the owner can revoke them at any time. The rules live in `packages/database/src/access.ts`
   and are enforced again by CHECK constraints and a trigger in the database. Every protected read and write in

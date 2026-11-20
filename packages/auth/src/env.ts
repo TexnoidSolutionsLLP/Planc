@@ -37,6 +37,16 @@ export function requireSupabaseEnv() {
 }
 
 /**
+ * The email that becomes the first super admin, the first time it signs in with
+ * Google. It only works while the platform has no active super admin, so it is a
+ * one-time bootstrap: leaving it set afterwards (or leaking it) grants nothing.
+ */
+export function superAdminEmail() {
+  const email = process.env.SUPER_ADMIN_EMAIL?.trim().toLowerCase();
+  return email && email.includes("@") ? email : null;
+}
+
+/**
  * Each app keeps its own session cookie, so signing in to the merchant
  * dashboard never signs you in to the platform admin app (or out of it) —
  * even on localhost, where cookies are shared across ports.

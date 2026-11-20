@@ -49,7 +49,29 @@ long-running servers. Notifications are sent while the request runs.
    add your own email provider. Supabase's built-in sender is rate-limited
    and meant for testing.
 
-## 2. Set up the database, storage and first staff account
+### Staff sign-in with Google (platform admin app)
+
+Staff sign in to the admin app with Google only. Merchants keep email + password.
+
+1. **Google Cloud Console** → create a project (or pick one) → **APIs & Services →
+   OAuth consent screen** (External is fine, since staff use Gmail addresses;
+   fill in the app name and support email) → **Credentials → Create credentials →
+   OAuth client ID → Web application**. Under *Authorized redirect URIs* add
+   Supabase's callback: `https://YOUR-PROJECT-REF.supabase.co/auth/v1/callback`.
+   Copy the **Client ID** and **Client secret**.
+2. **Supabase → Authentication → Sign In / Providers → Google**: turn it on and
+   paste the Client ID and secret.
+3. **Supabase → Authentication → URL Configuration → Redirect URLs**: add
+   `https://admin.zelyfi.com/auth/callback` (and `http://localhost:3002/auth/callback`
+   for local development).
+4. Set `SUPER_ADMIN_EMAIL` (your Google address) on the **admin** Vercel project,
+   and `ADMIN_URL=https://admin.zelyfi.com`. Optionally also turn on 2-step
+   verification for every staff Google account; Google then enforces it.
+
+Google sign-in alone grants nothing. The admin app lets in only addresses on
+the staff list, and signs everyone else out and records the attempt.
+
+## 2. Set up the database and storage
 
 Run these from your own computer, in the repo folder, with a `.env` file
 filled in from `.env.example` (copy it to `packages/database/.env` too):
@@ -58,13 +80,15 @@ filled in from `.env.example` (copy it to `packages/database/.env` too):
 pnpm install
 pnpm db:deploy        # creates all tables and the access-control rules
 pnpm storage:setup    # creates the public "store-media" image bucket
-pnpm staff:create --email you@yourcompany.com --name "Your Name"
 ```
 
-`staff:create` prints a temporary password once. Share it securely. It is the
-**only** way to create a Sellly staff account: signing up on the website always
-creates a merchant account. Use a different email from any merchant account.
-To remove someone's staff access: `pnpm staff:create --email them@... --remove`.
+**The first staff account.** There is no command for it. Set `SUPER_ADMIN_EMAIL`
+on the admin project, open `admin.zelyfi.com` and click *Continue with Google*
+with that address: while the platform has no super admin, that sign-in makes
+you the first one. After that, add everyone else on the admin app's **Staff**
+page (a super admin enters their Google email and picks *platform admin* or
+*super admin*). Signing up on the website always creates a merchant account,
+never staff, and an email used on a merchant account can't be made staff.
 
 **Do not run `pnpm db:seed` against production.** It creates a demo account
 with a known password, and it refuses to run when `NODE_ENV=production`.
@@ -115,6 +139,7 @@ pointing at a separate Supabase project).
 | `SUPABASE_SECRET_KEY` | ✓ | | ✓ |
 | `SUPABASE_STORAGE_BUCKET` (optional) | ✓ | | ✓ |
 | `APP_URL` | ✓ | | |
+| `ADMIN_URL`, `SUPER_ADMIN_EMAIL` | | | ✓ |
 | `STOREFRONT_URL` | ✓ | | ✓ |
 | `STOREFRONT_DOMAIN` (once you have a store domain) | ✓ | ✓ | ✓ |
 | `REVALIDATE_SECRET` (same value in all three) | ✓ | ✓ | ✓ |
@@ -196,6 +221,12 @@ allow subdomains under a `vercel.app` address.
 2. Push to the main branch. Vercel deploys all three projects.
 
 ## 6. How staff access works (for support and the team)
+
+- **Who is staff.** Only emails on the admin app's Staff list can sign in, and only
+  with Google. A **super admin** adds, removes and re-levels staff; a **platform
+  admin** can't. Removal takes effect immediately, including their store-access
+  grants. There is always at least one super admin, and you can't change or remove
+  yourself. Every change, first sign-in and refused sign-in is in the audit history.
 
 - Being Sellly staff only opens platform-level pages: the store and merchant
   directory, counts, plans, subscription revenue, combined sales across all

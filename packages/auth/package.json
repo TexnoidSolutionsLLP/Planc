@@ -23,7 +23,6 @@
     "next": "^14.2.15"
   },
   "scripts": {
-    "staff:create": "tsx scripts/create-staff.ts",
     "users:migrate": "tsx scripts/migrate-users.ts"
   }
 }

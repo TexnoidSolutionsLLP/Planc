@@ -1,21 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useFormState, useFormStatus } from "react-dom";
-import {
-  ArrowRight,
-  Eye,
-  EyeOff,
-  KeyRound,
-  ShieldCheck,
-  Sparkles,
-  Store,
-} from "lucide-react";
-import { Button, Input, Label, ThemeToggle } from "@sellly/ui";
-import { loginAction } from "@/lib/actions";
+import { ArrowRight, KeyRound, ShieldCheck, Sparkles, Store } from "lucide-react";
+import { Button, ThemeToggle } from "@sellly/ui";
+import { signInWithGoogleAction } from "@/lib/actions";
 
-function SubmitButton() {
+function GoogleIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+      <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.5l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z" />
+      <path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z" />
+      <path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z" />
+      <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z" />
+    </svg>
+  );
+}
+
+function GoogleButton() {
   const { pending } = useFormStatus();
   return (
     <Button
@@ -23,15 +26,14 @@ function SubmitButton() {
       className="admin-login-submit w-full"
       disabled={pending}
     >
-      {pending ? "Signing in…" : "Sign in to workspace"}
-      <ArrowRight size={17} aria-hidden="true" />
+      <GoogleIcon />
+      {pending ? "Opening Google…" : "Continue with Google"}
     </Button>
   );
 }
 
 export function LoginForm({ notice }: { notice?: string }) {
-  const [state, formAction] = useFormState(loginAction, undefined);
-  const [showPassword, setShowPassword] = useState(false);
+  const [state, formAction] = useFormState(signInWithGoogleAction, undefined);
   const errorMessage = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
     if (state?.error) errorMessage.current?.focus();
@@ -96,51 +98,8 @@ export function LoginForm({ notice }: { notice?: string }) {
             <KeyRound size={23} aria-hidden="true" />
           </span>
           <h1 id="admin-login-title">Welcome back</h1>
-          <p>Sign in to your Sellly admin workspace.</p>
+          <p>Sign in with the Google account your platform team added.</p>
           <form action={formAction} className="space-y-5">
-            <div className="space-y-2">
-              <Label htmlFor="email">Work email</Label>
-              <Input
-                id="email"
-                name="email"
-                type="email"
-                autoComplete="username"
-                placeholder="you@company.com…"
-                spellCheck={false}
-                aria-describedby={
-                  state?.error ? "admin-login-error" : undefined
-                }
-                required
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <div className="admin-password-field">
-                <Input
-                  id="password"
-                  name="password"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="current-password"
-                  placeholder="Enter your password…"
-                  aria-describedby={
-                    state?.error ? "admin-login-error" : undefined
-                  }
-                  required
-                />
-                <button
-                  type="button"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  aria-pressed={showPassword}
-                  onClick={() => setShowPassword(!showPassword)}
-                >
-                  {showPassword ? (
-                    <EyeOff size={18} aria-hidden="true" />
-                  ) : (
-                    <Eye size={18} aria-hidden="true" />
-                  )}
-                </button>
-              </div>
-            </div>
             {notice && !state?.error && (
               <p role="status" className="login-notice text-warning">
                 {notice}
@@ -157,13 +116,13 @@ export function LoginForm({ notice }: { notice?: string }) {
                 {state.error}
               </p>
             )}
-            <SubmitButton />
+            <GoogleButton />
           </form>
           <div className="login-staff-note">
             <ShieldCheck size={16} aria-hidden="true" />
             <p>
-              For Sellly staff only. Your platform team creates your account and
-              manages your access.
+              For Sellly staff only. A super admin adds your Google email;
+              any other account is signed out.
             </p>
           </div>
           {process.env.NODE_ENV === "development" && (

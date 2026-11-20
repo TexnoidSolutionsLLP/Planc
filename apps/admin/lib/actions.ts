@@ -16,31 +16,27 @@ import {
   type OrderStatus,
   type SubscriptionPlan,
 } from "@sellly/database";
-import { signInWithPassword, signOut } from "@sellly/auth";
+import { signOut, startGoogleSignIn } from "@sellly/auth";
 import { checkRateLimit } from "@sellly/rate-limit";
+import { adminOrigin } from "@/lib/app-url";
 import { requireAdmin } from "@/lib/require-admin";
 import { PLANS } from "@/lib/plans";
 
 export type FormState = { error?: string } | undefined;
 
-export async function loginAction(_prev: FormState, formData: FormData): Promise<FormState> {
-  const email = String(formData.get("email") ?? "");
-  const password = String(formData.get("password") ?? "");
+/**
+ * Staff sign in with Google only. This just sends the browser to Google; who
+ * is allowed in is decided afterwards, in /auth/callback and requireAdmin,
+ * against the staff list.
+ */
+export async function signInWithGoogleAction(_prev: FormState, _formData: FormData): Promise<FormState> {
   const ip = headers().get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-  if (!checkRateLimit(`admin-login:${ip}:${email.toLowerCase()}`, 5, 15 * 60 * 1000).allowed) {
+  if (!checkRateLimit(`admin-login:${ip}`, 10, 15 * 60 * 1000).allowed) {
     return { error: "Too many attempts. Try again in a few minutes." };
   }
-
-  const result = await signInWithPassword("admin", email, password);
+  const result = await startGoogleSignIn("admin", `${adminOrigin()}/auth/callback`);
   if (!result.ok) return { error: result.error };
-
-  // A valid Supabase login isn't enough: the linked profile must be active staff.
-  const user = result.authUserId ? await prisma.user.findUnique({ where: { authId: result.authUserId } }) : null;
-  if (!user || user.platformRole !== "PLATFORM_ADMIN" || user.status !== "ACTIVE") {
-    await signOut("admin");
-    return { error: "This account doesn't have Sellly staff access." };
-  }
-  redirect("/");
+  redirect(result.url);
 }
 
 export async function signOutAction() {

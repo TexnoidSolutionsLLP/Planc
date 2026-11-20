@@ -8,7 +8,7 @@
  * merchant gets a Supabase account with no password and must set one through
  * "Forgot password" (or the reset email this script sends with --send-reset).
  * Linking every row now also closes the window where someone could register
- * an unclaimed email first. Staff accounts are skipped: set them up with staff:create.
+ * an unclaimed email first. Staff accounts are skipped: a super admin adds them on the admin app's Staff page.
  */
 import { prisma } from "@sellly/database";
 import { adminClient, arg, findAuthUserByEmail, flag } from "./lib";
@@ -23,7 +23,7 @@ async function main() {
 
   for (const user of users) {
     if (user.platformRole !== "MERCHANT") {
-      console.log(`  skip  ${user.email} (staff — use staff:create)`);
+      console.log(`  skip  ${user.email} (staff — managed on the admin Staff page)`);
       continue;
     }
     if (dryRun) {

@@ -29,8 +29,12 @@ model User {
   name          String?
   phone         String?
   avatarUrl     String?
-  // Only ever set by the controlled staff-setup script, never by sign-up.
+  // Never set by sign-up. Staff are added by a super admin on the admin app's
+  // Staff page (or, for the very first one, by SUPER_ADMIN_EMAIL at first sign-in).
   platformRole  PlatformRole @default(MERCHANT)
+  // A super admin is a PLATFORM_ADMIN who can also manage the staff list. A
+  // CHECK constraint keeps this false for anyone who isn't staff.
+  isSuperAdmin  Boolean  @default(false)
   status        UserStatus @default(ACTIVE)
   suspendedAt   DateTime?
   emailVerified DateTime?

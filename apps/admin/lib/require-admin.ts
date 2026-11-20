@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@sellly/auth";
+import { isActiveStaff, isActiveSuperAdmin } from "@sellly/database";
 
 /**
  * Every admin page and server action starts here. Being staff only unlocks
@@ -9,6 +10,13 @@ import { getCurrentUser } from "@sellly/auth";
 export async function requireAdmin() {
   const user = await getCurrentUser("admin");
   if (!user) redirect("/login");
-  if (user.platformRole !== "PLATFORM_ADMIN" || user.status !== "ACTIVE") redirect("/login?error=denied");
+  if (!isActiveStaff(user)) redirect("/login?error=denied");
+  return user;
+}
+
+/** Managing the staff list is for super admins only; ordinary staff are sent home. */
+export async function requireSuperAdmin() {
+  const user = await requireAdmin();
+  if (!isActiveSuperAdmin(user)) redirect("/");
   return user;
 }
