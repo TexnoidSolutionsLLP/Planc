@@ -4,7 +4,7 @@ import { z } from "zod";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { prisma } from "@sellly/database";
-import { sendPasswordReset, signInWithPassword, signOut, signUpMerchant, updatePassword } from "@sellly/auth";
+import { sendPasswordReset, signInWithPassword, signOut, signUpMerchant, startGoogleSignIn, updatePassword } from "@sellly/auth";
 import { checkRateLimit } from "@sellly/rate-limit";
 import { appOrigin } from "@/lib/app-url";
 
@@ -69,6 +69,20 @@ export async function loginAction(_prev: FormState, formData: FormData): Promise
   const result = await signInWithPassword("web", email, password);
   if (!result.ok) return { error: result.error };
   redirect("/");
+}
+
+/**
+ * "Continue with Google" for merchants (log in and sign up alike). This only
+ * sends the browser to Google; the account is created or matched afterwards in
+ * /auth/callback. Staff accounts are turned away there.
+ */
+export async function signInWithGoogleAction(_prev: FormState, _formData: FormData): Promise<FormState> {
+  if (!checkRateLimit(`login-google:${clientIp()}`, 10, 15 * 60 * 1000).allowed) {
+    return { error: "Too many attempts. Try again in a few minutes." };
+  }
+  const result = await startGoogleSignIn("web", `${appOrigin()}/auth/callback`);
+  if (!result.ok) return { error: result.error };
+  redirect(result.url);
 }
 
 export async function forgotPasswordAction(_prev: FormState, formData: FormData): Promise<FormState> {

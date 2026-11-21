@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useFormState, useFormStatus } from "react-dom";
 import { Button, Input, Label } from "@sellly/ui";
 import { signupAction } from "@/lib/actions/auth";
+import { GoogleSignIn } from "@/components/auth/google-sign-in";
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -36,6 +37,7 @@ export default function SignupPage() {
     <div>
       <h1 className="text-[22px] font-semibold tracking-tight text-primary">Create your account</h1>
       <p className="mb-6 mt-1 text-small text-muted">Start selling from your social audience in about ten minutes.</p>
+      <GoogleSignIn />
       <form action={formAction} className="space-y-4">
         <div className="space-y-1.5">
           <Label htmlFor="name">Full name</Label>

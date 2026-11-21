@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useFormState, useFormStatus } from "react-dom";
 import { Button, Input, Label } from "@sellly/ui";
 import { loginAction } from "@/lib/actions/auth";
+import { GoogleSignIn } from "@/components/auth/google-sign-in";
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -21,6 +22,7 @@ export function LoginForm({ notice }: { notice?: string }) {
     <div>
       <h1 className="text-[22px] font-semibold tracking-tight text-primary">Welcome back</h1>
       <p className="mb-6 mt-1 text-small text-muted">Log in to manage your store.</p>
+      <GoogleSignIn />
       <form action={formAction} className="space-y-4">
         <div className="space-y-1.5">
           <Label htmlFor="email">Email</Label>

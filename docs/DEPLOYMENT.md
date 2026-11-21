@@ -51,7 +51,7 @@ long-running servers. Notifications are sent while the request runs.
 
 ### Staff sign-in with Google (platform admin app)
 
-Staff sign in to the admin app with Google only. Merchants keep email + password.
+Staff sign in to the admin app with Google only. Merchants can use email + password or "Continue with Google" (see below).
 
 1. **Google Cloud Console** → create a project (or pick one) → **APIs & Services →
    OAuth consent screen** (External is fine, since staff use Gmail addresses;
@@ -70,6 +70,19 @@ Staff sign in to the admin app with Google only. Merchants keep email + password
 
 Google sign-in alone grants nothing. The admin app lets in only addresses on
 the staff list, and signs everyone else out and records the attempt.
+
+### Merchant sign-in with Google (merchant dashboard)
+
+The login and sign-up pages on `zelyfi.com` also offer "Continue with Google",
+using the **same** Google client and Supabase provider as the admin app. Only
+one extra step: in **Supabase → Authentication → URL Configuration → Redirect
+URLs** make sure `https://zelyfi.com/auth/callback` is listed (it already is
+for email links; add `http://localhost:3000/auth/callback` for local work). No
+new environment variables. A first-time Google account becomes a new merchant
+(then onboarding); a staff or suspended account is signed out again at the
+callback. While the Google app is in *Testing* mode, only the Google
+test-user list can use it, so publish the app (needs a homepage and privacy
+policy URL) before opening this to real merchants.
 
 ## 2. Set up the database and storage
 
